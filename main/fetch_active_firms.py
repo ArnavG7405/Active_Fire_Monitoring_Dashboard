@@ -14,6 +14,7 @@ db_password = os.getenv("DB_PASSWORD")
 engine = create_engine(f"postgresql+psycopg2://postgres:{quote_plus(db_password)}@localhost:5432/firms_india_db")
 
 FIRMS_MAP_KEY = os.getenv("FIRMS_MAP_KEY", "YOUR_NASA_API_KEY")
+FIRMS_SOURCE = "VIIRS_NOAA20_NRT"
 INDIA_BBOX = "68.0,6.0,97.5,35.5" 
 LOCAL_OSM_URL = "http://127.0.0.1:8001/api/osm/bulk-tag"
 BATCH_SIZE = 25
@@ -66,7 +67,7 @@ def fetch_and_store_fires():
         existing_ids = set(existing_df['id'].tolist())
 
     def get_valid_fires(window, enforce_cutoff):
-        url = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{FIRMS_MAP_KEY}/VIIRS_SNPP_NRT/{INDIA_BBOX}/{window}"
+        url = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{FIRMS_MAP_KEY}/{FIRMS_SOURCE}/{INDIA_BBOX}/{window}"
         try:
             df_firms = pd.read_csv(url)
         except Exception:
@@ -83,11 +84,11 @@ def fetch_and_store_fires():
                 lat, lon = float(row['latitude']), float(row['longitude'])
                 
                 acq_date = str(row.get('acq_date', ''))
-                acq_time = str(row.get('acq_time', '')).zfill(4)
                 try:
+                    acq_time = f"{int(float(row.get('acq_time', 0))):04d}"
                     utc_dt = datetime.strptime(f"{acq_date} {acq_time}", "%Y-%m-%d %H%M")
                     ist_dt = utc_dt + timedelta(hours=5, minutes=30)
-                except ValueError:
+                except (ValueError, TypeError):
                     continue
                 
                 if enforce_cutoff:
