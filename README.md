@@ -1,7 +1,7 @@
 # AI Geospatial Fire Monitoring Dashboard
 A full-stack neuro-symbolic AI pipeline that ingests live NASA FIRMS active fire data, cross-references it with local OSM spatial intelligence (industrial plants, coal mines), and runs satellite imagery through an ONNX-compiled AI model to classify fire anomalies in real-time.
 
-This is a Prototype, The instructions and commands in this repository are to be run in Command Prompt in windows or in Terminal in Mac/Linux
+This is a Prototype, The instructions and commands in this repository are to be run in Command Prompt in windows or in Terminal in Mac/Linux. To see what the final dashboard looks like visit and watch:- https://www.youtube.com/watch?v=cV1Q_fgb1ZY
 
 
 ---
